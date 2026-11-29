@@ -44,6 +44,10 @@ h1,h2,.big{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;text-wrap:b
 .side.r{background:linear-gradient(160deg,#2fe0ab,#0b8a66)}
 .side svg{width:min(90px,40%);height:auto}
 .dim{opacity:.18;transform:scale(.96)}
+.solo .side{cursor:pointer}.solo .side:active{transform:scale(.97)}
+.solo #score,.solo #again{display:none}
+.res{font:800 clamp(40px,8vw,90px) Unbounded,sans-serif}
+@media(max-width:600px){.wrap{padding:12px;gap:12px}.card{min-height:260px;padding:22px}.card .q{font-size:28px}.ring{width:60px;height:60px;top:12px;right:12px}.side{padding:14px;border-radius:20px;min-height:120px}.side svg{width:44px}.side .big{font-size:22px}.side small{display:none}.ctrl{flex-direction:column;align-items:stretch}.ctrl .row button{flex:1}.hero h1{font-size:34px}.top .org{font-size:12px}#fs{display:none}}
 .glow{box-shadow:0 0 0 6px #fff,0 0 60px rgba(255,255,255,.35)}
 .card{position:relative;background:#fff;color:#1b070c;border-radius:30px;padding:clamp(22px,3.5vw,48px);display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:420px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
 .card .num{font-weight:800;color:#a3102a;font-size:15px}
@@ -88,7 +92,8 @@ h1,h2,.big{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;text-wrap:b
         <p>1-dekabr — SPIDke qarsı gúres kúni. Ekranda jaǵday shıǵadı. 10 sekund ishinde zaldıń durıs tárepine ótiń: shep tárep — <b style="color:#ff6b80">Juǵadı</b>, oń tárep — <b style="color:#5ff0c2">Juqpaydı</b>.</p>
         <div class="teams" id="teamIn"></div>
         <div class="row">
-          <button class="pri" id="go" type="button">Oyındı baslaw</button>
+          <button class="pri" id="go" type="button">Toparlar menen oynaw</button>
+          <button class="pri" id="solo" type="button" style="background:#0f9e76">Telefonda jeke oynaw</button>
           <button id="addT" type="button">+ Topar</button>
           <button id="delT" type="button">− Topar</button>
         </div>
@@ -176,7 +181,7 @@ const Q=[
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let teams=['1-topar','2-topar','3-topar'],pts=[],i=0,phase='run',sel=new Set(),t=10,timer=null;
+let teams=['1-topar','2-topar','3-topar'],pts=[],i=0,phase='run',sel=new Set(),t=10,timer=null,solo=false,mine=0,pick=null;
 const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)};
 function drawTeams(){$('teamIn').innerHTML=teams.map((n,k)=>`<input data-k="${k}" value="${esc(n)}" maxlength="20" aria-label="Topar ${k+1} atı">`).join('')}
 $('teamIn').addEventListener('input',e=>{const k=+e.target.dataset.k;teams[k]=e.target.value||`${k+1}-topar`});
@@ -186,22 +191,26 @@ function drawScore(){$('score').innerHTML=teams.map((n,k)=>`<button type="button
 $('score').addEventListener('click',e=>{const b=e.target.closest('.tm');if(b)toggle(+b.dataset.k)});
 function toggle(k){if(phase!=='rev'||k>=teams.length)return;sel.has(k)?sel.delete(k):sel.add(k);drawScore()}
 function tick(){$('sec').textContent=t;$('arc').style.strokeDashoffset=226.2*(1-t/10)}
-function startTimer(){clearInterval(timer);t=10;tick();timer=setInterval(()=>{t--;tick();if(t<=0){clearInterval(timer);$('hint').textContent='Waqıt pitti! Júrgiziwshi juwaptı kórsetsin.'}},1000)}
+function startTimer(){clearInterval(timer);t=10;tick();timer=setInterval(()=>{t--;tick();if(t<=0){clearInterval(timer);if(solo&&phase==='run'){reveal();return}$('hint').textContent='Waqıt pitti! Júrgiziwshi juwaptı kórsetsin.'}},1000)}
 function card(){const [q]=Q[i];phase='run';sel.clear();$('num').textContent=`${i+1} / ${Q.length}`;$('q').textContent=q;$('ans').style.display='none';
- for(const s of ['sideL','sideR'])$(s).classList.remove('dim','glow');$('next').textContent='Juwaptı kórset';$('hint').textContent='Taymer júrip atır — toparlar tárep tańlasın.';drawScore();startTimer()}
+ pick=null;for(const s of ['sideL','sideR'])$(s).classList.remove('dim','glow');$('next').textContent='Juwaptı kórset';$('hint').textContent=solo?'Juwaptı tańlań: qızıl yamasa jasıl.':'Taymer júrip atır — toparlar tárep tańlasın.';$('next').style.display=solo?'none':'';drawScore();startTimer()}
 function reveal(){clearInterval(timer);const [,y,ex]=Q[i];phase='rev';const a=$('ans');a.className='ans '+(y?'yes':'no');a.innerHTML=`<b>${y?'Juǵadı':'Juqpaydı'}</b>${esc(ex)}`;a.style.display='block';
- $(y?'sideL':'sideR').classList.add('glow');$(y?'sideR':'sideL').classList.add('dim');$('next').textContent=i<Q.length-1?'Ball berip, keyingi →':'Ball berip, juwmaqlaw';$('hint').textContent='Durıs tárepte turǵan toparlardı belgileń (basıń yamasa 1–4).';drawScore()}
-function step(){if(phase==='run'){reveal();return}for(const k of sel)pts[k]++;i++;if(i<Q.length)card();else finish()}
-function finish(){show('s-end');const mx=Math.max(...pts,1),best=Math.max(...pts),w=teams.filter((_,k)=>pts[k]===best);
+ $(y?'sideL':'sideR').classList.add('glow');$(y?'sideR':'sideL').classList.add('dim');if(solo){const ok=pick===y;if(ok)mine++;$('next').style.display='';$('next').textContent=i<Q.length-1?'Keyingi →':'Nátiyjeni kóriw';$('hint').textContent=pick===null?`Waqıt pitti! Esap: ${mine} / ${i+1}`:(ok?'Durıs! ':'Qáte. ')+`Esap: ${mine} / ${i+1}`;return}
+ $('next').textContent=i<Q.length-1?'Ball berip, keyingi →':'Ball berip, juwmaqlaw';$('hint').textContent='Durıs tárepte turǵan toparlardı belgileń (basıń yamasa 1–4).';drawScore()}
+function step(){if(phase==='run'){reveal();return}if(!solo)for(const k of sel)pts[k]++;i++;if(i<Q.length)card();else finish()}
+function choose(y){if(!solo||phase!=='run')return;pick=y;reveal()}
+$('sideL').onclick=()=>choose(1);$('sideR').onclick=()=>choose(0);
+function finish(){show('s-end');if(solo){const g=mine>=14?'Ájayıp! Siz VICh boyınsha ekspertsiz.':mine>=10?'Jaqsı nátiyje! Bilimińiz bekkem.':'Taǵı bir ret oynap kóriń — bilim qorǵaydı.';$('winT').innerHTML=`<span class="res">${mine} / ${Q.length}</span>`;$('bars').innerHTML=`<p style="font-weight:800;font-size:20px;margin:0">${g}</p>`;return}const mx=Math.max(...pts,1),best=Math.max(...pts),w=teams.filter((_,k)=>pts[k]===best);
  $('winT').textContent=(w.length>1?'Jeńimpazlar: ':'Jeńimpaz: ')+w.join(', ');
  $('bars').innerHTML=teams.map((n,k)=>`<div class="bar${pts[k]===best?' win':''}"><span>${esc(n)}</span><span><i style="width:0"></i></span><span>${pts[k]}</span></div>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.bar i').forEach((el,k)=>el.style.width=(pts[k]/mx*100)+'%')}))}
-function start(){pts=teams.map(()=>0);i=0;show('s-game');card()}
-$('go').onclick=start;$('next').onclick=step;$('again').onclick=()=>{if(phase==='run')startTimer()};
+function start(){solo=false;document.body.classList.remove('solo');pts=teams.map(()=>0);i=0;show('s-game');card()}
+function startSolo(){solo=true;mine=0;document.body.classList.add('solo');i=0;show('s-game');card()}
+$('go').onclick=start;$('solo').onclick=startSolo;$('next').onclick=step;$('again').onclick=()=>{if(phase==='run')startTimer()};
 $('restart').onclick=()=>{show('s-start');drawTeams()};
 $('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(!$('s-game').classList.contains('on'))return;
- if(e.code==='Space'||e.key==='Enter'){e.preventDefault();step()}else if(/^[1-4]$/.test(e.key))toggle(+e.key-1)});
+ if(e.code==='Space'||e.key==='Enter'){e.preventDefault();if(!(solo&&phase==='run'))step()}else if(/^[1-4]$/.test(e.key))toggle(+e.key-1)});
 drawTeams();
 }
 </script>
