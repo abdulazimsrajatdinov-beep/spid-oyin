@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shıpaker sheshimi · SPID</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE: clinical case conference — calm, exact, a little tense
+   IDEA: a patient case card on a clinic clipboard; you make the doctor's call
+   PICTURE: the case card with a clipboard clip, three decision buttons A/B/C
+   COLOUR and TYPE: hospital white card on deep teal-black, ribbon red accent, mint for correct; Unbounded + Manrope
+   LAYOUT: case card centre, options below, team score strip; stacks on phones */
+:root{color-scheme:dark;--bg:#071a1c;--card:#fff;--ink:#10282b;--red:#e3263f;--grn:#12a37c;--mut:#bfe3dd;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 700px at 50% 30%,#0f3438,var(--bg) 70%);color:#fff;font:17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;color:#fff;background:rgba(255,255,255,.1)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pri{background:var(--red)}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.wrap{max-width:1300px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:18px;padding:clamp(14px,2.5vw,32px)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;align-items:center}
+.scr{display:none;flex:1;flex-direction:column;gap:18px}.scr.on{display:flex}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center;flex:1}
+.hero h1{font-size:clamp(36px,5.5vw,72px)}
+.hero p{color:var(--mut)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+.teams input{width:100%;font:700 16px Manrope;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff}
+.rw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.clip{position:relative;background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(26px,3.5vw,44px) clamp(20px,3vw,40px) clamp(20px,3vw,32px);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.clip::before{content:"";position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:10px;background:linear-gradient(#c9d3d6,#8d9ca0);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.tag{display:inline-block;background:#e9f6f3;color:#0b6e55;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.case{font:700 clamp(19px,2.1vw,27px)/1.35 Manrope,sans-serif;margin:12px 0 0}
+.ask{font:800 clamp(20px,2.2vw,28px)/1.2 Unbounded,sans-serif;margin:14px 0 0;color:#a3102a}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:16px;padding:14px 18px;font-size:clamp(16px,1.6vw,20px);font-weight:700;transition:opacity .3s}
+.opt b{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#fff;color:var(--ink);font-family:Unbounded}
+.opt.yes{background:var(--grn);border-color:#fff}.opt.no{opacity:.35}.opt.pick.no{opacity:.6;border-color:var(--red)}
+.fb{display:none;border-radius:16px;padding:16px 20px;background:#e9f6f3;color:#0b3d33;font-weight:700}
+.fb b{display:block;font-family:Unbounded;font-size:20px;margin-bottom:4px;color:#0b6e55}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tm{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:56px}
+.tm.sel{border-color:#5ff0c2;background:rgba(18,163,124,.2)}
+.tm .p{font:800 26px Unbounded}
+.ctrl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--mut);font-size:14px}
+.solo .score{display:none}
+.res{font:800 clamp(40px,8vw,90px) Unbounded}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:12px;align-items:center;font-weight:800}
+.bar i{display:block;height:32px;border-radius:10px;background:linear-gradient(90deg,var(--grn),#7cf0c9);transition:width 1s}
+.bar span:last-child{text-align:right;font-family:Unbounded}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero svg{max-width:200px;justify-self:center;grid-row:1}}
+@media(max-width:600px){.wrap{padding:12px}.top span:last-child{display:none}.ctrl{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Qaraqalpaqstan medicina institutı · 1-kurs · Emlew isi bólimi · Biologiya kafedrası</span><span>1-dekabr — SPIDke qarsı gúres kúni</span></div>
+
+  <section class="scr on" id="s-start">
+    <div class="hero">
+      <div>
+        <h1>Shıpaker sheshimi</h1>
+        <p>Siz — bolajaq shıpakersiz. Hár jaǵdayda durıs kásiplik sheshimdi tańlań. Toparlar A, B yamasa C kartochkasın kóteredi, júrgiziwshi juwaptı kórsetedi.</p>
+        <div class="teams" id="teamIn"></div>
+        <div class="rw">
+          <button class="pri" id="go" type="button">Toparlar menen oynaw</button>
+          <button class="pri" id="solo" type="button" style="background:var(--grn)">Telefonda jeke oynaw</button>
+          <button id="addT" type="button">+ Topar</button><button id="delT" type="button">− Topar</button>
+        </div>
+        <p class="hint" style="margin-top:14px">Oqıw maqsetinde. Real jaǵdayda klinikańızdıń protokolı hám shıpaker kórsetpesi tiykar boladı.</p>
+      </div>
+      <svg viewBox="0 0 300 360" aria-hidden="true" style="width:100%;max-width:340px;justify-self:center;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))">
+        <rect x="40" y="40" width="220" height="300" rx="22" fill="#fff"/>
+        <rect x="105" y="22" width="90" height="38" rx="10" fill="#9aa9ad"/>
+        <rect x="70" y="100" width="160" height="12" rx="6" fill="#d7e4e6"/><rect x="70" y="128" width="120" height="12" rx="6" fill="#d7e4e6"/><rect x="70" y="156" width="140" height="12" rx="6" fill="#d7e4e6"/>
+        <path d="M150 250 C 118 222, 104 196, 126 180 C 138 172, 148 182, 150 190 C 152 182, 162 172, 174 180 C 196 196, 182 222, 150 250 Z" fill="none" stroke="#e3263f" stroke-width="20" stroke-linejoin="round"/>
+        <path d="M150 248 L 116 312 L 132 318 L 154 262 Z" fill="#e3263f"/><path d="M150 248 L 184 312 L 168 318 L 146 262 Z" fill="#ff6b80"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="scr" id="s-game">
+    <div class="clip"><span class="tag" id="num">1-jaǵday</span><p class="case" id="case"></p><p class="ask" id="ask"></p></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="score" id="score"></div>
+    <div class="ctrl"><span class="hint" id="hint"></span><button class="pri" id="next" type="button">Juwaptı kórset</button></div>
+  </section>
+
+  <section class="scr" id="s-end">
+    <h2 id="winT" style="font-size:clamp(30px,4.5vw,58px)"></h2>
+    <div class="bars" id="bars"></div>
+    <div class="clip" style="margin-top:10px"><span class="tag">Este saqlań</span>
+      <p class="case" style="font-size:18px">Iyne jaraqatında: jaranı sabın hám suw menen juwıń, dárhal xabar beriń — PEP 72 saattan kesh emes baslanadı.<br>Teris analiz — aynalıq dáwir sebepli keyin qayta tapsırıladı.<br>Medicinalıq sır saqlanadı, pacient kemsitilmeydi.<br>ART úzliksiz qabıl etiledi hám uzaq, tolıq ómirge múmkinshilik beredi.</p></div>
+    <div class="rw"><button class="pri" id="restart" type="button">Qaytadan oynaw</button></div>
+  </section>
+</div>
+<script>
+{
+const C=[
+ {s:'Ámeliyatta siz medbiykesh penen birge pacientten qan alıp atırsız. Paydalanılǵan iyne barmaǵıńızǵa kirip ketti.',a:'Birinshi ne isleysiz?',o:['Jaranı awzıńız benen sorıp, plastır jabıstırasız','Qan erkin aqsın, jaranı sabın hám suw menen juwasız, dárhal basshıǵa xabar beresiz','Hesh kimge aytpaysız — ertesi kúni analiz tapsırasız'],c:1,e:'Jaranı sorıwǵa yamasa qısıwǵa bolmaydı. Juwıp, dárhal xabar beriw — protokoldıń birinshi qádemi.'},
+ {s:'Siz jaraqattı xabarladıńız. Pacienttiń VICh statusı belgisiz.',a:'Endi ne kerek?',o:['Tez arada infekcionistke barıp, PEP (ekspoziciyadan keyingi profilaktika) haqqında sheshim qabıl etiw','6 aydan keyin ǵana tekseriliw','Antibiotik ishiw jetkilikli'],c:0,e:'PEP múmkinshiligi barınsha tez baslanadı, 72 saattan keyin usınılmaydı. Antibiotik viruslarǵa tásir etpeydi.'},
+ {s:'19 jaslı student eki hápte burın qáwipli jaǵdayda bolǵan. Búgin onıń VICh analizi teris (negativ) shıqtı.',a:'Oǵan ne aytasız?',o:['Siz tolıq saw, endi tekseriliw kerek emes','«Aynalıq dáwir» sebepli analiz ele kórsetpewi múmkin — belgilengen waqıttan keyin qayta tapsırıw kerek','Analiz qáte, endi hesh qashan tapsırmań'],c:1,e:'Juqqannan keyin bir neshe hápte analiz kórsetpewi múmkin. Sonıń ushın shıpaker belgilegen waqıtta qayta tekseriw kerek.'},
+ {s:'Toparıńızdaǵı bir studentte VICh bar ekeni esitildi. Basqalar onıń menen bir partada otırǵısı kelmeydi.',a:'Bolajaq shıpaker retinde ne isleysiz?',o:['Siz de onnan alıslaysız','VIChtiń kúndelikli baylanısta juqpaytuǵının túsindiresiz, studentti qollaysız, onıń jeke maǵlıwmatın tarqatpaysız','Hámmege onıń atın aytıp, dekanatqa xabar beresiz'],c:1,e:'Kúndelikli baylanısta VICh juqpaydı. Medicinalıq sır hám húrmet — shıpakerdiń tiykarǵı principleri.'},
+ {s:'Júkli hayalda VICh anıqlandı. Ol: «Balam da awırıp tuwıladı» dep qorqıp otır.',a:'Oǵan ne aytasız?',o:['Hesh nárse islewge bolmaydı','Emlew (ART) waqtında baslansa, balaǵa ótiw qáwipi júdá tómenleydi — shıpaker baqlawında bolıw kerek','Tek dástúriy emlew járdem beredi'],c:1,e:'Waqtında baslanǵan ART hám shıpaker baqlawı menen anadan balaǵa ótiw qáwipi júdá tómenge túsedi.'},
+ {s:'VICh penen jasaytuǵın pacient tis emlewge keldi. Registratura: «Biz onı qabıl almaymız» deydi.',a:'Durıs háreket qaysı?',o:['Registratura durıs aytadı','Standart qorǵanıw sharaları (qolǵap, sterilizaciya) hámme pacientke birdey — emlewden bas tartıwǵa bolmaydı','Onı tek kesh, hámme ketken soń qabıl alıw'],c:1,e:'Qáwipsizlik sharaları hár pacient ushın birdey qollanıladı. VICh sebepli emlewden bas tartıw — kemsitiw.'},
+ {s:'Pacient bir jıldan beri ART qabıl etip atır, ózin jaqsı sezedi hám: «Endi dárini toqtatsam boladı ma?» dep soraydı.',a:'Siz ne deysiz?',o:['Awa, jaqsı sezseńiz toqtatıń','Yaq — ART úzliksiz qabıl etiledi. Toqtatsa virus qayta kóbeyedi hám dárige shıdamlılıq payda bolıwı múmkin','Tek qısta ishiń'],c:1,e:'ART virustı tolıq joq etpeydi, tek basıp turadı. Úzliksiz qabıl etiw — nátiyjeniń gilti.'},
+ {s:'Dosıńız: «Men tekserilgim keledi, biraq hámme bilip qoya ma dep qorqaman» deydi.',a:'Oǵan qanday keńes beresiz?',o:['Tekserilmey-aq qoy','VICh analizi tegin hám anonim/konfidencial — nátiyjeni tek ózi biledi','Tek shet elde tekseriliw kerek'],c:1,e:'Analiz tegin hám konfidencial. Óz statusın biliw — ózin hám jaqınların qorǵawdıń birinshi qádemi.'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let teams=['1-topar','2-topar','3-topar'],pts=[],i=0,phase='run',sel=new Set(),solo=false,mine=0,pick=null;
+const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);scrollTo(0,0)};
+function drawTeams(){$('teamIn').innerHTML=teams.map((n,k)=>`<input data-k="${k}" value="${esc(n)}" maxlength="20" aria-label="Topar ${k+1} atı">`).join('')}
+$('teamIn').addEventListener('input',e=>{const k=+e.target.dataset.k;teams[k]=e.target.value||`${k+1}-topar`});
+$('addT').onclick=()=>{if(teams.length<4){teams.push(`${teams.length+1}-topar`);drawTeams()}};
+$('delT').onclick=()=>{if(teams.length>2){teams.pop();drawTeams()}};
+function drawScore(){$('score').innerHTML=teams.map((n,k)=>`<button type="button" class="tm${sel.has(k)?' sel':''}" data-k="${k}"><span>${k+1}. ${esc(n)}</span><span class="p">${pts[k]}</span></button>`).join('')}
+$('score').addEventListener('click',e=>{const b=e.target.closest('.tm');if(b&&phase==='rev'){const k=+b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);drawScore()}});
+function card(){const x=C[i];phase='run';sel.clear();pick=null;$('num').textContent=`${i+1}-jaǵday · ${C.length} ishinen`;$('case').textContent=x.s;$('ask').textContent=x.a;
+ $('opts').innerHTML=x.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><b>${'ABC'[k]}</b><span>${esc(o)}</span></button>`).join('');
+ $('fb').style.display='none';$('next').style.display=solo?'none':'';$('next').textContent='Juwaptı kórset';
+ $('hint').textContent=solo?'Sheshimińizdi tańlań.':'Toparlar A, B yamasa C kartochkasın kótersin.';drawScore()}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!solo||phase!=='run')return;pick=+b.dataset.k;reveal()});
+function reveal(){const x=C[i];phase='rev';document.querySelectorAll('.opt').forEach((el,k)=>{el.classList.add(k===x.c?'yes':'no');if(k===pick)el.classList.add('pick')});
+ $('fb').innerHTML=`<b>Durıs sheshim: ${'ABC'[x.c]}</b>${esc(x.e)}`;$('fb').style.display='block';$('next').style.display='';
+ if(solo){if(pick===x.c)mine++;$('hint').textContent=(pick===x.c?'Durıs! ':'Qáte. ')+`Esap: ${mine} / ${i+1}`;$('next').textContent=i<C.length-1?'Keyingi jaǵday →':'Nátiyjeni kóriw';return}
+ $('hint').textContent='Durıs juwap bergen toparlardı belgileń.';$('next').textContent=i<C.length-1?'Ball berip, keyingi →':'Ball berip, juwmaqlaw';drawScore()}
+function step(){if(phase==='run'){reveal();return}if(!solo)for(const k of sel)pts[k]++;i++;if(i<C.length){card();scrollTo(0,0)}else finish()}
+function finish(){show('s-end');
+ if(solo){const g=mine>=7?'Ájayıp shıpaker sheshimleri!':mine>=5?'Jaqsı! Kásiplik oylawıńız bekkem.':'Taǵı bir ret oynap kóriń.';$('winT').innerHTML=`<span class="res">${mine} / ${C.length}</span>`;$('bars').innerHTML=`<p style="font-weight:800;font-size:20px;margin:0">${g}</p>`;return}
+ const mx=Math.max(...pts,1),best=Math.max(...pts),w=teams.filter((_,k)=>pts[k]===best);$('winT').textContent=(w.length>1?'Jeńimpazlar: ':'Jeńimpaz: ')+w.join(', ');
+ $('bars').innerHTML=teams.map((n,k)=>`<div class="bar"><span>${esc(n)}</span><span><i style="width:0"></i></span><span>${pts[k]}</span></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach((el,k)=>el.style.width=(pts[k]/mx*100)+'%')))}
+$('go').onclick=()=>{solo=false;document.body.classList.remove('solo');pts=teams.map(()=>0);i=0;show('s-game');card()};
+$('solo').onclick=()=>{solo=true;mine=0;document.body.classList.add('solo');i=0;show('s-game');card()};
+$('next').onclick=step;$('restart').onclick=()=>{show('s-start');drawTeams()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!$('s-game').classList.contains('on'))return;if(e.code==='Space'){e.preventDefault();if(!(solo&&phase==='run'))step()}else if(/^[1-4]$/.test(e.key)&&phase==='rev'&&!solo){const k=+e.key-1;if(k<teams.length){sel.has(k)?sel.delete(k):sel.add(k);drawScore()}}});
+drawTeams();
+}
+</script>
+</body>
+</html>
