@@ -20,3 +20,7 @@ Telefon: https://abdulazimsrajatdinov-beep.github.io/spid-oyin/viktorina/oyna.ht
 ## Shıpaker sheshimi
 
 https://abdulazimsrajatdinov-beep.github.io/spid-oyin/shipaker/
+
+## Immunitet qorǵanı (arkada oyın)
+
+https://abdulazimsrajatdinov-beep.github.io/spid-oyin/qorgan/
