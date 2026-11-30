@@ -96,6 +96,7 @@ h1,h2,.big{font-family:Unbounded,sans-serif;line-height:1.08;margin:0;text-wrap:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sorawlar.js"></script>
+<script src="../muzika.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -114,6 +115,7 @@ function state(){const q=Q[qi];const base={t:'state',phase,code};
 function rankOf(id){return [...players.entries()].sort((a,b)=>b[1].s-a[1].s).findIndex(([k])=>k===id)+1}
 function drawPlayers(){$('pc').textContent='Qatnasıwshılar: '+players.size;$('players').innerHTML=[...players.values()].map(p=>`<span>${esc(p.name)}</span>`).join('')}
 function onMsg(p){
+ if(p.t==='join'&&p.id&&!players.has(p.id)&&window.Muzika)Muzika.sfx('join');
  if(p.t==='join'&&p.id){const name=String(p.name||'Student').slice(0,18);if(!players.has(p.id))players.set(p.id,{name,s:0,last:null});else players.get(p.id).name=name;drawPlayers();send(state());return}
  if(p.t==='ans'&&phase==='q'&&p.n===qi&&players.has(p.id)&&!answers.has(p.id)&&p.c>=0&&p.c<4){answers.set(p.id,{c:p.c,ms:Date.now()-t0});$('ac').textContent='Juwap berdi: '+answers.size+' / '+players.size;if(answers.size>=players.size&&players.size>0)reveal()}
 }
@@ -131,15 +133,16 @@ function ask(){phase='q';answers.clear();for(const p of players.values())p.last=
  $('tiles').innerHTML=q.o.map((o,k)=>`<div class="tile t${k}">${SH[k]}<span>${esc(o)}</span><span class="n" id="n${k}"></span></div>`).join('');
  $('qnext').textContent='Juwaptı kórset';$('qh').textContent='Juwaplar telefonnan qabıllanıp atır…';
  t0=Date.now();send(state());clearInterval(timer);
- timer=setInterval(()=>{const l=Math.ceil(LIMIT-(Date.now()-t0)/1000);$('tm').textContent=Math.max(0,l);if(l<=0)reveal()},200)}
-function reveal(){if(phase!=='q')return;clearInterval(timer);phase='reveal';const q=Q[qi];const counts=[0,0,0,0];
+ let lastTick=99;if(window.Muzika){Muzika.play('game');Muzika.setMode('game')}
+ timer=setInterval(()=>{const l=Math.ceil(LIMIT-(Date.now()-t0)/1000);$('tm').textContent=Math.max(0,l);if(window.Muzika&&l<=5&&l>0&&l!==lastTick){lastTick=l;Muzika.setMode('tense');Muzika.sfx('tick')}if(l<=0)reveal()},200)}
+function reveal(){if(phase!=='q')return;clearInterval(timer);phase='reveal';if(window.Muzika){Muzika.setMode('calm');Muzika.sfx('ok')}const q=Q[qi];const counts=[0,0,0,0];
  for(const [id,a] of answers){counts[a.c]++;const p=players.get(id);if(!p)continue;if(a.c===q.c){p.last=true;p.s+=Math.round(1000*(1-a.ms/1000/LIMIT/2))}else p.last=false}
  document.querySelectorAll('.tile').forEach((el,k)=>{el.classList.add(k===q.c?'yes':'no');$('n'+k).textContent=counts[k]});
  $('expl').textContent='✔ '+q.e;$('qnext').textContent='Reyting →';$('qh').textContent='Durıs juwap belgilendi.';send(state())}
 function board(){phase='board';show('s-board');const top=[...players.values()].sort((a,b)=>b.s-a.s).slice(0,5),mx=Math.max(1,...top.map(p=>p.s));
  $('board').innerHTML=top.map((p,k)=>`<div class="row"><span>${k+1}.</span><div class="bar" style="width:${Math.max(18,p.s/mx*100)}%">${esc(p.name)}</div><b>${p.s}</b></div>`).join('')||'<p class="hint">Ele qatnasıwshı joq.</p>';
  $('bnext').textContent=qi<Q.length-1?'Keyingi soraw →':'Juwmaqlaw';send(state())}
-function end(){phase='end';show('s-end');const top=[...players.values()].sort((a,b)=>b.s-a.s);const o=[1,0,2];
+function end(){phase='end';show('s-end');if(window.Muzika){Muzika.stop();Muzika.sfx('win')}const top=[...players.values()].sort((a,b)=>b.s-a.s);const o=[1,0,2];
  $('pod').innerHTML=o.map(k=>top[k]?`<div class="p${k+1}"><span class="pl">${k+1}</span><span>${esc(top[k].name)}</span><span>${top[k].s}</span></div>`:'').join('');send(state())}
 $('start').onclick=()=>{qi=0;for(const p of players.values())p.s=0;ask()};
 $('qnext').onclick=()=>{phase==='q'?reveal():board()};
@@ -147,6 +150,7 @@ $('bnext').onclick=()=>{qi++;qi<Q.length?ask():end()};
 $('again').onclick=()=>{code=String(Math.floor(1000+Math.random()*9000));players.clear();drawPlayers();phase='lobby';show('s-lobby');connect()};
 $('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
 connect();
+document.addEventListener('click',function f(e){if(e.target.id==='muteBtn')return;if(window.Muzika&&phase==='lobby')Muzika.play('calm');document.removeEventListener('click',f)});
 }
 </script>
 </body>

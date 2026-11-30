@@ -159,6 +159,7 @@ h1,h2,.big{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;text-wrap:b
   </section>
 </div>
 
+<script src="muzika.js"></script>
 <script>
 {
 const Q=[
@@ -190,22 +191,22 @@ $('delT').onclick=()=>{if(teams.length>2){teams.pop();drawTeams()}};
 function drawScore(){$('score').innerHTML=teams.map((n,k)=>`<button type="button" class="tm${sel.has(k)?' sel':''}" data-k="${k}"><span class="n">${k+1}. ${esc(n)}</span><span class="p">${pts[k]}</span></button>`).join('')}
 $('score').addEventListener('click',e=>{const b=e.target.closest('.tm');if(b)toggle(+b.dataset.k)});
 function toggle(k){if(phase!=='rev'||k>=teams.length)return;sel.has(k)?sel.delete(k):sel.add(k);drawScore()}
-function tick(){$('sec').textContent=t;$('arc').style.strokeDashoffset=226.2*(1-t/10)}
+function tick(){$('sec').textContent=t;if(t>0&&t<=3&&window.Muzika)Muzika.sfx('tick');$('arc').style.strokeDashoffset=226.2*(1-t/10)}
 function startTimer(){clearInterval(timer);t=10;tick();timer=setInterval(()=>{t--;tick();if(t<=0){clearInterval(timer);if(solo&&phase==='run'){reveal();return}$('hint').textContent='Waqıt pitti! Júrgiziwshi juwaptı kórsetsin.'}},1000)}
 function card(){const [q]=Q[i];phase='run';sel.clear();$('num').textContent=`${i+1} / ${Q.length}`;$('q').textContent=q;$('ans').style.display='none';
  pick=null;for(const s of ['sideL','sideR'])$(s).classList.remove('dim','glow');$('next').textContent='Juwaptı kórset';$('hint').textContent=solo?'Juwaptı tańlań: qızıl yamasa jasıl.':'Taymer júrip atır — toparlar tárep tańlasın.';$('next').style.display=solo?'none':'';drawScore();startTimer()}
-function reveal(){clearInterval(timer);const [,y,ex]=Q[i];phase='rev';const a=$('ans');a.className='ans '+(y?'yes':'no');a.innerHTML=`<b>${y?'Juǵadı':'Juqpaydı'}</b>${esc(ex)}`;a.style.display='block';
+function reveal(){clearInterval(timer);const [,y,ex]=Q[i];phase='rev';if(window.Muzika)Muzika.sfx(solo?(pick===y?'ok':'bad'):'ok');const a=$('ans');a.className='ans '+(y?'yes':'no');a.innerHTML=`<b>${y?'Juǵadı':'Juqpaydı'}</b>${esc(ex)}`;a.style.display='block';
  $(y?'sideL':'sideR').classList.add('glow');$(y?'sideR':'sideL').classList.add('dim');if(solo){const ok=pick===y;if(ok)mine++;$('next').style.display='';$('next').textContent=i<Q.length-1?'Keyingi →':'Nátiyjeni kóriw';$('hint').textContent=pick===null?`Waqıt pitti! Esap: ${mine} / ${i+1}`:(ok?'Durıs! ':'Qáte. ')+`Esap: ${mine} / ${i+1}`;return}
  $('next').textContent=i<Q.length-1?'Ball berip, keyingi →':'Ball berip, juwmaqlaw';$('hint').textContent='Durıs tárepte turǵan toparlardı belgileń (basıń yamasa 1–4).';drawScore()}
 function step(){if(phase==='run'){reveal();return}if(!solo)for(const k of sel)pts[k]++;i++;if(i<Q.length)card();else finish()}
 function choose(y){if(!solo||phase!=='run')return;pick=y;reveal()}
 $('sideL').onclick=()=>choose(1);$('sideR').onclick=()=>choose(0);
-function finish(){show('s-end');if(solo){const g=mine>=14?'Ájayıp! Siz VICh boyınsha ekspertsiz.':mine>=10?'Jaqsı nátiyje! Bilimińiz bekkem.':'Taǵı bir ret oynap kóriń — bilim qorǵaydı.';$('winT').innerHTML=`<span class="res">${mine} / ${Q.length}</span>`;$('bars').innerHTML=`<p style="font-weight:800;font-size:20px;margin:0">${g}</p>`;return}const mx=Math.max(...pts,1),best=Math.max(...pts),w=teams.filter((_,k)=>pts[k]===best);
+function finish(){show('s-end');if(window.Muzika){Muzika.stop();Muzika.sfx('win')}if(solo){const g=mine>=14?'Ájayıp! Siz VICh boyınsha ekspertsiz.':mine>=10?'Jaqsı nátiyje! Bilimińiz bekkem.':'Taǵı bir ret oynap kóriń — bilim qorǵaydı.';$('winT').innerHTML=`<span class="res">${mine} / ${Q.length}</span>`;$('bars').innerHTML=`<p style="font-weight:800;font-size:20px;margin:0">${g}</p>`;return}const mx=Math.max(...pts,1),best=Math.max(...pts),w=teams.filter((_,k)=>pts[k]===best);
  $('winT').textContent=(w.length>1?'Jeńimpazlar: ':'Jeńimpaz: ')+w.join(', ');
  $('bars').innerHTML=teams.map((n,k)=>`<div class="bar${pts[k]===best?' win':''}"><span>${esc(n)}</span><span><i style="width:0"></i></span><span>${pts[k]}</span></div>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.bar i').forEach((el,k)=>el.style.width=(pts[k]/mx*100)+'%')}))}
-function start(){solo=false;document.body.classList.remove('solo');pts=teams.map(()=>0);i=0;show('s-game');card()}
-function startSolo(){solo=true;mine=0;document.body.classList.add('solo');i=0;show('s-game');card()}
+function start(){if(window.Muzika)Muzika.play('game');solo=false;document.body.classList.remove('solo');pts=teams.map(()=>0);i=0;show('s-game');card()}
+function startSolo(){if(window.Muzika)Muzika.play('game');solo=true;mine=0;document.body.classList.add('solo');i=0;show('s-game');card()}
 $('go').onclick=start;$('solo').onclick=startSolo;$('next').onclick=step;$('again').onclick=()=>{if(phase==='run')startTimer()};
 $('restart').onclick=()=>{show('s-start');drawTeams()};
 $('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
