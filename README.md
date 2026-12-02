@@ -24,3 +24,8 @@ https://abdulazimsrajatdinov-beep.github.io/spid-oyin/shipaker/
 ## Immunitet qorǵanı (arkada oyın)
 
 https://abdulazimsrajatdinov-beep.github.io/spid-oyin/qorgan/
+
+## Bulshıq etler — jonlı viktorina (28 soraw)
+
+Proektor: https://abdulazimsrajatdinov-beep.github.io/spid-oyin/bulshiq/
+Telefon: https://abdulazimsrajatdinov-beep.github.io/spid-oyin/bulshiq/oyna.html
