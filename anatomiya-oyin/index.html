@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotin tili: anatomiyalıq atamalar oyını</title>
+<style>
+:root{--b:#be185d;--g:#2e7d32;--r:#c62828;--bg:#fdf2f8;--tx:#3f2a3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--b);color:#fff;padding:16px 20px}
+header h1{margin:0 0 10px;font-size:20px}
+nav button{background:transparent;border:1px solid #fff;color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;margin-right:6px;font-size:14px}
+nav button.on{background:#fff;color:var(--b)}
+main{max-width:820px;margin:0 auto;padding:18px}
+section{display:none}
+section.on{display:block}
+.card{background:#fff;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(190,24,93,.10)}
+.pic{width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:16px;border:2px solid #fbcfe8}
+.cap{font-size:26px;font-weight:700;color:var(--b);margin:14px 0 4px;text-align:center}
+.sub{font-size:16px;color:#6b5a66;text-align:center}
+.timer{text-align:center;font-size:15px;color:var(--b);min-height:22px;margin-top:8px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.alt{background:#fff;color:var(--b);border:1px solid var(--b)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d5dce6;border-radius:12px;padding:12px;margin:8px 0;font-size:17px;cursor:pointer}
+.opt.ok{border-color:var(--g);background:#e8f5e9}
+.opt.bad{border-color:var(--r);background:#ffebee}
+.bar{height:10px;background:#dfe6f0;border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--b);width:0}
+.note{color:#9d174d;font-size:14px;text-align:center}
+.hid{visibility:hidden}
+.fb{min-height:24px;text-align:center;font-size:16px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lotin tili: anatomiyalıq atamalar</h1>
+  <nav>
+    <button class="on" data-t="view">Kórgiziw</button>
+    <button data-t="game">Oyın</button>
+  </nav>
+</header>
+<main>
+
+<!-- KORGIZIW -->
+<section id="view" class="on">
+  <div class="card">
+    <img id="vpic" class="pic" alt="">
+    <div id="vcap" class="cap"></div>
+    <div id="vsub" class="sub"></div>
+    <div id="vtimer" class="timer"></div>
+    <div class="row">
+      <button class="btn alt" id="vprev">← Aldınǵı</button>
+      <button class="btn alt" id="vspeak">🔊 Tıńlaw</button>
+      <button class="btn" id="vnext">Keyingi →</button>
+    </div>
+    <div class="note" id="vnum"></div>
+  </div>
+</section>
+
+<!-- OYIN -->
+<section id="game">
+  <div class="card">
+    <div class="note" id="gprog"></div>
+    <div class="bar"><i id="gbar"></i></div>
+    <img id="gpic" class="pic" alt="">
+    <div id="gtimer" class="timer"></div>
+    <h2 style="text-align:center;color:var(--b);font-size:18px">Bul súyek / aǵza / bólimniń atı qaysı?</h2>
+    <div id="gopts"></div>
+    <div class="fb" id="gfb"></div>
+    <div class="row"><button class="btn" id="gnext" disabled>Keyingi soraw</button></div>
+  </div>
+  <div class="card" id="gend" style="display:none;text-align:center">
+    <h2 style="color:var(--b)">Oyın tamamlandı</h2>
+    <p id="gscore"></p>
+    <button class="btn" id="grestart">Qaytadan oynaw</button>
+  </div>
+</section>
+
+</main>
+<script>
+// Data from the manual "LOTIN O'QUV QO'LLANMASI" (slides 3-40).
+// la  = Latin term (spoken aloud); cap = caption under the photo (as in the manual); img = file in img/
+const D0=[
+ {la:'os',         cap:'os, ossis, n (osteon) — suyak — кость', img:'s3_1.jpg'},
+ {la:'cranium',    cap:'cranium, ii, n — kalla suyagi — череп', img:'s4_1.jpg'},
+ {la:'maxilla',    cap:'maxilla, ae, f — yuqori jag’ — верхняя челюсть', img:'s5_1.jpg'},
+ {la:'mandibula',  cap:'mandibula, ae, f — pastki jag’ — нижняя челюсть', img:'s6_1.jpg'},
+ {la:'columna vertebralis', cap:'columna vertebralis — umurtqa pog’onasi — позвоночный столб', img:'s7_1.jpg'},
+ {la:'vertebra',   cap:'vertebra, ae, f — umurtqa — позвонок', img:'s8_1.jpg'},
+ {la:'atlas',      cap:'atlas, ntis, m — bo’yinning birinchi umurtqasi — первый шейный позвонок', img:'s9_1.jpg'},
+ {la:'axis',       cap:'axis, is, m — bo’yinning ikkinchi umurtqasi — второй шейный позвонок', img:'s10_1.jpg'},
+ {la:'thorax',     cap:'thorax, icis, m — ko’krak qafasi — грудная клетка', img:'s12_1.jpg'},
+ {la:'costa',      cap:'costa, ae, f — qovurg’a — ребро', img:'s13_1.jpg'},
+ {la:'scapula',    cap:'scapula, ae, f — kurak — лопатка', img:'s14_1.jpg'},
+ {la:'sternum',    cap:'sternum, i, m — to’sh suyagi — грудина', img:'s15_1.jpg'},
+ {la:'humerus',    cap:'humerus, i, m — yelka suyagi — плечевая кость', img:'s16_1.jpg'},
+ {la:'caput humeri', cap:'caput humeri — yelka suyagining boshchasi — головка плечевой кости', img:'s17_1.jpg'},
+ {la:'radius',     cap:'radius, ii, m — bilak suyagi — лучевая кость', img:'s18_1.jpg'},
+ {la:'manus',      cap:'manus, us, f — kaft — кисть', img:'s19_1.jpg'},
+ {la:'digitus',    cap:'digitus, i, m — barmoq — палец', img:'s20_1.jpg'},
+ {la:'femur',      cap:'femur, oris, n — son suyagi — бедро', img:'s21_1.jpg'},
+ {la:'patella',    cap:'patella, ae, f — tizza qopqog’i — надколенник', img:'s22_1.jpg'},
+ {la:'genu',       cap:'genu, us, n — tizza — колено', img:'s23_1.jpg'},
+ {la:'crus',       cap:'crus, cruris, n — boldir — голень', img:'s24_1.jpg'},
+ {la:'metatarsus', cap:'metatarsus, i, m — kaft oldi — плюсна', img:'s25_1.jpg'},
+ {la:'calcaneus',  cap:'calcanеus, i, m — tovon suyagi — пяточная кость', img:'s26_1.jpg'},
+ {la:'caput',      cap:'caput, itis, n — bosh — голова', img:''},
+ {la:'supercilium',cap:'supercilium, ii, n — qosh — бровь', img:''},
+ {la:'nasus',      cap:'nasus, i, m — burun — нос', img:''},
+ {la:'palpebra',   cap:'palpebra, ae, f — qovoq — веко', img:''},
+ {la:'cilium',     cap:'cilium, ii, n — kiprik — ресница', img:''},
+ {la:'oculus',     cap:'oculus, i, m — ko’z — глаз', img:''},
+ {la:'os, oris',   cap:'os, oris, n — og’iz — рот, устье', img:''},
+ {la:'dens',       cap:'dens, ntis, m — tish — зуб', img:''},
+ {la:'auris',      cap:'auris, is, f — quloq — ухо', img:''},
+ {la:'tempus',     cap:'tempus, oris, n — chakka — висок', img:''},
+ {la:'bucca',      cap:'bucca, ae, f — lunj — щека', img:''},
+ {la:'cervix',     cap:'cervix, icis, f — bo’yin — шея', img:''},
+ {la:'labium',     cap:'labium, ii, n — lab — губа', img:''}
+];
+const D=D0.filter(x=>x.img);
+const DELAY=6;
+const synth=window.speechSynthesis;
+function say(text){
+  if(!synth){ showMsg('Bul brauzer dawıstı qollamadı. Chrome yamasa Edge menen ashıń.'); return; }
+  synth.cancel(); synth.resume();
+  const u=new SpeechSynthesisUtterance(text);
+  const vs=synth.getVoices()||[];
+  const v=vs.find(x=>/^la/i.test(x.lang)) || vs.find(x=>x.default) || vs[0];
+  if(v){ u.voice=v; u.lang=v.lang; } else { u.lang='la'; }
+  u.rate=0.85;
+  u.onerror=()=>showMsg('Dawıs qátesi. Qayta basıp kóriń.');
+  setTimeout(()=>synth.speak(u),50);
+}
+function showMsg(t){
+  const id=document.getElementById('game').classList.contains('on')?'gtimer':'vtimer';
+  const e=document.getElementById(id); if(e) e.textContent=t;
+}
+function setPic(id,f){const e=document.getElementById(id);if(f){e.style.display='';e.src='img/'+f;}else{e.style.display='none';e.removeAttribute('src');}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// Tabs
+const btns=document.querySelectorAll('nav button');
+btns.forEach(b=>b.onclick=()=>{
+  btns.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  if(b.dataset.t==='game') gStart(); else vShow();
+});
+
+/* ---------- KORGIZIW (view + timed voice) ---------- */
+let vi=0, vtok=0;
+function vReveal(){document.getElementById('vcap').classList.remove('hid');document.getElementById('vsub').classList.remove('hid');}
+function vShow(){
+  const d=D[vi];
+  setPic('vpic',d.img);
+  document.getElementById('vcap').textContent=d.la;document.getElementById('vcap').classList.add('hid');
+  document.getElementById('vsub').textContent=d.cap;document.getElementById('vsub').classList.add('hid');
+  document.getElementById('vnum').textContent=`${vi+1} / ${D.length}`;
+  document.getElementById('vprev').disabled=vi===0;
+  document.getElementById('vnext').disabled=vi===D.length-1;
+  vtok++;
+}
+async function vCountdown(tok){
+  const t=document.getElementById('vtimer');
+  for(let s=DELAY;s>0;s--){
+    if(tok!==vtok) return;
+    t.textContent=`Sóz ${s} sekundtan keyin aytıladı…`;
+    await sleep(1000);
+  }
+  if(tok!==vtok) return;
+  t.textContent='';
+  vReveal();say(D[vi].la);
+}
+document.getElementById('vprev').onclick=()=>{if(vi>0){vi--;vShow();}};
+document.getElementById('vnext').onclick=()=>{if(vi<D.length-1){vi++;vShow();}};
+document.getElementById('vspeak').onclick=()=>{vReveal();say(D[vi].la);};
+
+/* ---------- OYIN (quiz with timed voice) ---------- */
+let order=[], gi=0, score=0, answered=false, gtok=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gStart(){
+  order=shuffle(D.map((_,i)=>i));
+  gi=0; score=0;
+  document.querySelector('#game .card').style.display='block';
+  document.getElementById('gend').style.display='none';
+  gShow();
+}
+function gShow(){
+  answered=false; gtok++;
+  const idx=order[gi], d=D[idx];
+  document.getElementById('gfb').textContent='';
+  document.getElementById('gnext').disabled=true;
+  document.getElementById('gprog').textContent=`Soraw ${gi+1} / ${D.length}  ·  Ballı: ${score}`;
+  document.getElementById('gbar').style.width=(gi/D.length*100)+'%';
+  setPic('gpic',d.img);
+  // answer choices: correct term + 3 random others
+  const others=shuffle(D.map((x,i)=>i).filter(i=>i!==idx)).slice(0,3);
+  const choices=shuffle([idx,...others]);
+  const box=document.getElementById('gopts'); box.innerHTML='';
+  choices.forEach(i=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=D[i].la;
+    b.onclick=()=>gAnswer(i===idx,b,idx);
+    box.appendChild(b);
+  });
+  gCountdown(gtok, d.la);
+}
+async function gCountdown(tok, term){
+  const t=document.getElementById('gtimer');
+  for(let s=DELAY;s>0;s--){
+    if(tok!==gtok) return;
+    t.textContent=`Sóz ${s} sekundtan keyin aytıladı…`;
+    await sleep(1000);
+  }
+  if(tok!==gtok) return;
+  t.textContent='';
+  say(term);
+}
+function gAnswer(ok,btn,idx){
+  if(answered) return; answered=true;
+  if(ok){score++; btn.classList.add('ok'); document.getElementById('gfb').textContent='Durıs!';}
+  else{
+    btn.classList.add('bad');
+    [...document.getElementById('gopts').children].forEach(c=>{ if(c.textContent===D[idx].la) c.classList.add('ok'); });
+    document.getElementById('gfb').textContent='Qáte. Durıs juwap: '+D[idx].la;
+  }
+  [...document.getElementById('gopts').children].forEach(c=>c.disabled=true);
+  document.getElementById('gnext').disabled=false;
+  document.getElementById('gnext').textContent=gi===D.length-1?'Nátiyjeni kóriw':'Keyingi soraw';
+  say(D[idx].la);
+}
+document.getElementById('gnext').onclick=()=>{
+  if(gi<D.length-1){gi++;gShow();}
+  else{
+    document.querySelector('#game .card').style.display='none';
+    document.getElementById('gend').style.display='block';
+    document.getElementById('gscore').textContent=`Nátiyje: ${score} / ${D.length}`;
+  }
+};
+document.getElementById('grestart').onclick=gStart;
+
+vShow();
+</script>
+</body>
+</html>
